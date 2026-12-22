@@ -52,6 +52,7 @@ header h1 small{font:600 .82rem var(--body);color:var(--dark);text-transform:upp
   </div>
   <button type="button" class="btn ghost" id="logout">Surt</button>
 </header>
+<div id="moved" style="padding:10px 20px;background:var(--gift-soft);border-bottom:1px solid var(--line);font-size:.92rem;font-weight:600">Aquesta versió de proves ja no es fa servir. Les cartilles reals són a <a href="https://hpm.vetpineda.com" style="color:var(--gift)">hpm.vetpineda.com</a>: el que registris aquí no hi apareixerà.</div>
 <div id="notice" role="status"></div>
 
 <style>
@@ -108,6 +109,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:60
 #list button{width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
 #list button:hover{background:var(--sunken)}
 #list button[aria-current="true"]{background:var(--accent-soft)}
+#list .on.nonhc{color:var(--gift);font-weight:600}
 #list .pn{font-weight:700}#list .on{font-size:.85rem;color:var(--muted);grid-column:1}
 .dots{display:flex;gap:3px;grid-row:1/3;grid-column:2}
 .dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);opacity:.5}
@@ -121,7 +123,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:60
       <input id="q" type="search" placeholder="Cerca per NHC, mascota o client" autocomplete="off">
       <button type="button" class="btn" id="new-toggle">+ Nova mascota</button>
       <form id="new-form">
-        <label>NHC de Wakyma<input id="n-nhc" required inputmode="numeric" autocomplete="off" placeholder="Núm. d'història clínica"></label>
+        <label>NHC de Wakyma (opcional)<input id="n-nhc" inputmode="numeric" autocomplete="off" placeholder="En blanc = pendent de validar"></label>
         <div class="row">
           <label>Mascota<input id="n-pet" required autocomplete="off"></label>
           <label>Espècie<select id="n-species"><option value="perro">Gos</option><option value="gato">Gat</option></select></label>
@@ -131,7 +133,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:60
           <label>Cognoms<input id="n-surname" required autocomplete="off"></label>
         </div>
         <label>Telèfon (opcional)<input id="n-phone" inputmode="tel" autocomplete="off"></label>
-        <p style="margin:0;font-size:.8rem;color:var(--muted)">Escriu el NHC, el nom, els cognoms i la mascota tal com estan a Wakyma.</p>
+        <p style="margin:0;font-size:.8rem;color:var(--muted)">Escriu el nom, els cognoms i la mascota tal com estan a Wakyma. Si no tens el NHC a mà, deixa'l en blanc: quedarà com a pendent de validar i el podràs afegir després.</p>
         <div class="row"><button class="btn primary" type="submit" id="n-go">Crea la cartilla</button><button class="btn" type="button" id="n-cancel">Cancel·la</button></div>
       </form>
     </div>
@@ -286,6 +288,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:60
       <div class="tile"><b class="num" id="s-month">0</b><span>Sacs gratuïts lliurats aquest mes</span></div>
       <div class="tile"><b class="num" id="s-total">0</b><span>Sacs gratuïts lliurats en total</span></div>
     </div>
+    <div class="card"><h3>NHC pendents de validar</h3><ul class="sum-list" id="s-nonhc"></ul></div>
     <div class="card"><h3>Proper sac gratuït</h3><ul class="sum-list" id="s-ready"></ul></div>
     <div class="card"><h3>Els falta un sac per completar la cartilla</h3><ul class="sum-list" id="s-near"></ul></div>
     <div class="card"><h3>Sacs gratuïts lliurats</h3>
@@ -470,7 +473,7 @@ function renderList(){
     const mark = st.nextFree ? el('span',{class:'pill'},'Sac gratuït')
       : el('span',{class:'dots','aria-label':st.stamps+' de 6 segells'}, ...[0,1,2,3,4,5].map(i=>el('i',{class:i<st.stamps?'f':''})));
     ul.append(el('li',null, el('button',{type:'button','aria-current':String(S.sel===p.id), onclick:()=>select(p.id)},
-      el('span',{class:'pn'},p.pet), mark, el('span',{class:'on'}, (p.nhc?'NHC '+p.nhc:'Sense NHC')))));
+      el('span',{class:'pn'},p.pet), mark, el('span',{class:'on'+(p.nhc?'':' nonhc')}, (p.nhc?'NHC '+p.nhc:'NHC pendent de validar')))));
   }
 }
 function stampCell(s,i){
@@ -515,7 +518,7 @@ function renderDetail(){
   if (!p) return;
   const st = status(p.id);
   $('d-pet').textContent = p.pet;
-  $('d-owner').textContent = (p.nhc?'NHC '+p.nhc:'Sense NHC: edita les dades per vincular-la')+' · '+(p.species==='gato'?'Gat':'Gos')+' · '+p.owner+(p.phone?' · '+p.phone:'');
+  $('d-owner').textContent = (p.nhc?'NHC '+p.nhc:'NHC pendent de validar (afegeix-lo amb «Edita les dades»)')+' · '+(p.species==='gato'?'Gat':'Gos')+' · '+p.owner+(p.phone?' · '+p.phone:'');
   const done = doneCards(p.id);
   $('d-count').textContent = 'núm. '+(done.length+1)+' · '+st.stamps+' de 6 segells';
   $('arch-card').style.display = done.length ? '' : 'none';
@@ -584,7 +587,8 @@ function renderSum(){
   $('s-month').textContent = free.filter(b=>String(b.date).startsWith(m)).length;
   $('s-total').textContent = free.length;
   const chips = (ul, rows, none) => { ul.replaceChildren(); if(!rows.length) ul.append(el('li',{style:'color:var(--muted)'},none));
-    rows.forEach(x=>ul.append(el('li',null, el('button',{type:'button',onclick:()=>{ setTab('cards'); select(x.p.id); }}, x.p.pet+' · '+x.p.owner)))); };
+    rows.forEach(x=>ul.append(el('li',null, el('button',{type:'button',onclick:()=>{ setTab('cards'); select(x.p.id); }}, x.p.pet+' · '+(x.p.nhc?'NHC '+x.p.nhc:'NHC pendent'))))); };
+  chips($('s-nonhc'), sts.filter(x=>!x.p.nhc), 'Totes les cartilles tenen el NHC posat.');
   chips($('s-ready'), sts.filter(x=>x.st.nextFree), 'Ara mateix ningú té la cartilla completa.');
   chips($('s-near'), sts.filter(x=>x.st.stamps===5 && !x.st.nextFree), 'Cap cartilla és a un sac de completar-se.');
   const tb = $('s-free'); tb.replaceChildren();
@@ -640,7 +644,7 @@ function virbacRows(){
 }
 function virbacText(r){
   const mix={}; r.c.stamps.forEach(b=>{ mix[b.ref]=(mix[b.ref]||0)+1; });
-  return (r.p.nhc?'NHC '+r.p.nhc:'Sense NHC')+' · '+r.p.pet+' · cartilla núm. '+r.c.n+' · 6 sacs comprats: '+Object.entries(mix).map(([k,n])=>n+'× '+k).join(', ')+' · sac gratuït: mitjana de '+fkg(r.kg);
+  return (r.p.nhc?'NHC '+r.p.nhc:'NHC pendent de validar')+' · '+r.p.pet+' · cartilla núm. '+r.c.n+' · 6 sacs comprats: '+Object.entries(mix).map(([k,n])=>n+'× '+k).join(', ')+' · sac gratuït: mitjana de '+fkg(r.kg);
 }
 let vbBusy=false;
 function renderVirbac(){
@@ -657,11 +661,11 @@ function renderVirbac(){
     cb.addEventListener('change',()=>{ if(vbBusy){ cb.checked=!!r.o; return; } run(()=> r.o ? del('orders',r.id) : put('orders',r.id,{petId:r.p.id,card:r.c.n,status:'ordered',orderedAt:Date.now()}).then(()=>toast('Demanat: passa a l\'històric'))); });
     if (r.o) return el('label',{class:'pd vb done'}, cb,
       el('div',null,
-        el('h4',null, r.p.pet+' · '+(r.p.nhc?'NHC '+r.p.nhc:'Sense NHC')+' · cartilla núm. '+r.c.n),
+        el('h4',null, r.p.pet+' · '+(r.p.nhc?'NHC '+r.p.nhc:'NHC pendent de validar')+' · cartilla núm. '+r.c.n),
         el('p',null,'Sac gratuït: mitjana de '+fkg(r.kg)+' · 6è sac comprat el '+fdate(r.last)),
         el('p',{class:'mut'},'Demanat a Virbac el '+fdate(new Date(r.o.orderedAt).toISOString().slice(0,10))+'.')));
     return el('div',{class:'vb-card'},
-      el('label',{class:'vb-top'}, cb, el('span',null, el('b',null,r.p.pet), ' · '+(r.p.nhc?'NHC '+r.p.nhc:'Sense NHC')+' · '+(r.p.species==='gato'?'Gat':'Gos')+' · cartilla núm. '+r.c.n+' · 6 de 6 segells')),
+      el('label',{class:'vb-top'}, cb, el('span',null, el('b',null,r.p.pet), ' · '+(r.p.nhc?'NHC '+r.p.nhc:'NHC pendent de validar')+' · '+(r.p.species==='gato'?'Gat':'Gos')+' · cartilla núm. '+r.c.n+' · 6 de 6 segells')),
       el('div',{class:'stamps'}, ...r.c.stamps.map(stampCell),
         el('div',{class:'st g ready'}, el('span',null,'Gratuït'), el('span',null,'mitjana de '+fkg(r.kg)), el('span',{style:'font-weight:500;font-size:.78rem'}, r.c.free ? 'Lliurat el '+fdate(r.c.free.date) : 'Encara no lliurat'))));
   };
@@ -721,8 +725,8 @@ $('new-form').addEventListener('submit',e=>{
   const prev = S.pets.find(x=>x.id===S.editId), id = prev ? prev.id : uid();
   const nhc=norm($('n-nhc').value), ownerName=norm($('n-name').value), ownerSurname=norm($('n-surname').value);
   const data={nhc, pet:norm($('n-pet').value), ownerName, ownerSurname, owner:(ownerName+' '+ownerSurname).trim(), phone:norm($('n-phone').value), species:$('n-species').value, createdAt:prev?prev.createdAt:Date.now()};
-  if(!data.nhc||!data.pet||!ownerName||!ownerSurname) return;
-  const dup = S.pets.find(x=>x.id!==id && String(x.nhc||'').toLowerCase()===nhc.toLowerCase());
+  if(!data.pet||!ownerName||!ownerSurname) return;
+  const dup = nhc && S.pets.find(x=>x.id!==id && String(x.nhc||'').toLowerCase()===nhc.toLowerCase());
   if(dup){ toast('Ja existeix una cartilla amb el NHC '+nhc+': '+dup.pet); select(dup.id); $('new-form').classList.remove('on'); return; }
   put('pets',id,data).then(()=>{ e.target.reset(); S.editId=null; $('new-form').classList.remove('on'); S.q=''; $('q').value=''; select(id); }).catch(fail);
 });
