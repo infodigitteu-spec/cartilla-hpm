@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cartilla HPM Vetpineda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Estilo Vetpineda: blanco y blanco roto, verde salvia, gris carbón, Montserrat y botones en píldora. Un solo tema claro. */
+  --bg:#f5f5f0; --surface:#ffffff; --sunken:#efefe8; --ink:#3f3e3d; --muted:#6e6d6b; --line:#e3e3db;
+  --accent:#92a76e; --accent-ink:#6a8046; --accent-soft:#ecf0e3; --on-accent:#ffffff; --dark:#555453;
+  --gift:#b4540c; --gift-soft:#fbe9d5; --danger:#b3261e;
+  --weight:#17868a; --urinary:#c9821a; --neutered:#7658c4; --otra:#8a8985;
+  --display:"Montserrat",system-ui,sans-serif;
+  --body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px 20px;background:var(--surface);border-top:10px solid var(--accent);box-shadow:0 1px 6px rgba(0,0,0,.08);position:relative;z-index:1}
+header h1{font-size:1.45rem;font-weight:500;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1 img{height:36px;width:auto;display:block}
+header h1 .vp b{font-weight:700;color:var(--accent)}
+header h1 small{font:600 .82rem var(--body);color:var(--dark);text-transform:uppercase;letter-spacing:.08em;padding-left:18px;border-left:2px solid var(--accent)}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;background:var(--sunken);padding:4px;border-radius:999px}
+.tabs button{border:0;background:none;padding:7px 18px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--muted);text-transform:uppercase;font-size:.78rem;letter-spacing:.06em}
+.tabs button[aria-pressed="true"]{background:var(--dark);color:var(--bg)}
+#notice{display:none;padding:8px 20px;background:var(--gift-soft);color:var(--ink);font-size:.9rem;border-bottom:1px solid var(--line)}
+#notice.on{display:block}
+</style>
+<header>
+  <h1><img src="img/logo-vetpineda.png" alt="Clínica veterinària Vetpineda"><small>Cartilla fidelització HPM</small></h1>
+  <div class="tabs" role="group" aria-label="Vista">
+    <button type="button" id="tab-cards" aria-pressed="true">Cartilles</button>
+    <button type="button" id="tab-pend" aria-pressed="false">Pendents</button>
+    <button type="button" id="tab-virbac" aria-pressed="false">Demanar a Virbac</button>
+    <button type="button" id="tab-sum" aria-pressed="false">Resum</button>
+  </div>
+  <button type="button" class="btn ghost" id="logout">Surt</button>
+</header>
+<div id="notice" role="status"></div>
+
+<style>
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,340px) 1fr}
+#view-sum{display:none;overflow:auto;padding:20px}
+body.sum main{display:none} body.sum #view-sum{display:block;flex:1}
+#view-pend,#view-virbac{display:none;overflow:auto;padding:20px}
+body.virbac main{display:none} body.virbac #view-virbac{display:block;flex:1}
+#view-virbac>div{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.vb-list{display:flex;flex-direction:column;gap:12px}
+#stamps .st.f{cursor:pointer}#stamps .st.f:hover{background:var(--bg)}
+#stamps .st.sel{box-shadow:0 0 0 3px var(--dark)}
+#bag-edit{display:none;margin-top:14px;padding:16px;border-radius:12px;background:var(--sunken)}
+#bag-edit.on{display:block}
+#bag-edit h4{margin:0 0 12px;font:600 1rem var(--display)}
+#bag-edit .grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+#bag-edit .row{margin-top:14px}#bag-edit input,#bag-edit select{background:var(--surface)}
+@media (max-width:640px){#bag-edit .grid{grid-template-columns:1fr}}
+.vb-card{border:1px solid var(--line);border-left:5px solid var(--gift);border-radius:12px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.vb-card .st{background:var(--surface)}.vb-card .st.g{background:var(--gift-soft)}
+.vb-top{flex-direction:row;align-items:center;gap:12px;font-size:1rem;font-weight:400;color:var(--ink);cursor:pointer}.vb-top b{font:600 1.1rem var(--display)}
+.pd.vb{grid-template-columns:auto 1fr;cursor:pointer;font-weight:400;color:var(--ink);font-size:1rem}
+.vb-cb{width:26px;height:26px;padding:0;accent-color:var(--accent-ink);cursor:pointer;flex:none}
+.pd.vb.done{border-left-color:var(--line);background:none;padding:10px 16px}
+.pd.vb.done h4,.pd.vb.done p{text-decoration:line-through;color:var(--muted)}
+.pd.vb.done h4{font-weight:500;font-size:.95rem}
+.vb-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.vb-head h3{margin:0}.vb-head .btn{margin-left:auto}
+#tab-virbac.has{color:var(--gift)}#tab-virbac.has[aria-pressed="true"]{color:var(--bg);background:var(--gift)}
+body.pend main{display:none} body.pend #view-pend{display:block;flex:1}
+#view-pend>div{max-width:860px;margin:0 auto}
+#pend{display:flex;flex-direction:column;gap:12px}
+.pd{display:grid;grid-template-columns:auto 1fr auto;gap:8px 16px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--gift);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.pd.info{border-left-color:var(--accent)}
+.pd h4{margin:0 0 3px;font:600 1rem var(--display)}
+.pd p{margin:2px 0;font-size:.9rem}.pd .mut{color:var(--muted);font-size:.84rem}
+.pd .acts{display:flex;flex-direction:column;gap:6px}
+.pd .bag.photo{height:78px}
+#tab-pend.has{color:var(--gift)}#tab-pend.has[aria-pressed="true"]{color:var(--bg);background:var(--gift)}
+@media (max-width:640px){.pd{grid-template-columns:auto 1fr}.pd .acts{grid-column:1/-1;flex-direction:row}.pd .acts .btn{flex:1}}
+#side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--surface)}
+.side-top{padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+input,select{width:100%;padding:9px 14px;border:1px solid var(--line);border-radius:25px;background:var(--bg);min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.btn{border:1px solid var(--dark);background:var(--surface);padding:9px 18px;border-radius:25px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--dark);border-color:var(--dark);color:var(--bg);text-transform:uppercase;letter-spacing:.06em;font-size:.86rem;padding:12px 18px}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted);padding:6px 8px;font-size:.85rem}
+.btn.ghost.warn{color:var(--danger)}
+#new-form{display:none;flex-direction:column;gap:8px;padding:12px;background:var(--sunken);border-radius:var(--r)}
+#new-form.on{display:flex}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 110px;min-width:0}
+#list{overflow:auto;flex:1;margin:0;padding:6px;list-style:none}
+#list button{width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+#list button:hover{background:var(--sunken)}
+#list button[aria-current="true"]{background:var(--accent-soft)}
+#list .pn{font-weight:700}#list .on{font-size:.85rem;color:var(--muted);grid-column:1}
+.dots{display:flex;gap:3px;grid-row:1/3;grid-column:2}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);opacity:.5}
+.dots i.f{background:var(--accent);border-color:var(--accent);opacity:1}
+.pill{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--gift-soft);color:var(--gift);grid-row:1/3;grid-column:2;white-space:nowrap}
+.empty{padding:24px 16px;color:var(--muted);font-size:.92rem}
+</style>
+<main>
+  <section id="side" aria-label="Mascotas">
+    <div class="side-top">
+      <input id="q" type="search" placeholder="Cerca per NHC, mascota o client" autocomplete="off">
+      <button type="button" class="btn" id="new-toggle">+ Nova mascota</button>
+      <form id="new-form">
+        <label>NHC de Wakyma<input id="n-nhc" required inputmode="numeric" autocomplete="off" placeholder="Núm. d'història clínica"></label>
+        <div class="row">
+          <label>Mascota<input id="n-pet" required autocomplete="off"></label>
+          <label>Espècie<select id="n-species"><option value="perro">Gos</option><option value="gato">Gat</option></select></label>
+        </div>
+        <div class="row">
+          <label>Nom del client<input id="n-name" required autocomplete="off"></label>
+          <label>Cognoms<input id="n-surname" required autocomplete="off"></label>
+        </div>
+        <label>Telèfon (opcional)<input id="n-phone" inputmode="tel" autocomplete="off"></label>
+        <p style="margin:0;font-size:.8rem;color:var(--muted)">Escriu el NHC, el nom, els cognoms i la mascota tal com estan a Wakyma.</p>
+        <div class="row"><button class="btn primary" type="submit" id="n-go">Crea la cartilla</button><button class="btn" type="button" id="n-cancel">Cancel·la</button></div>
+      </form>
+    </div>
+    <ul id="list"><li class="empty">Carregant cartilles…</li></ul>
+  </section>
+
+<style>
+#detail{overflow:auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+#d-empty{color:var(--muted);max-width:46ch;margin:8vh auto 0;text-align:center}
+#d-body{display:none;flex-direction:column;gap:18px;max-width:860px;width:100%;margin:0 auto}
+#detail.on #d-empty{display:none}#detail.on #d-body{display:flex}
+.d-head{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
+.d-head h2{font-size:1.7rem;font-weight:600}.d-head p{margin:0;color:var(--muted)}
+.d-head .sp{margin-left:auto;display:flex;gap:4px}
+#back{display:none}
+#banner{padding:14px 16px;border-radius:var(--r);background:var(--accent-soft);font-weight:600;border-left:5px solid var(--accent)}
+#banner.gift{background:var(--gift-soft);border-left-color:var(--gift)}
+#banner small{display:block;font-weight:400;margin-top:4px;color:var(--ink)}
+.card{background:var(--surface);border:0;border-radius:var(--r);padding:20px;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.card h3{font-size:1.05rem;font-weight:600;margin-bottom:14px}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr) minmax(110px,.8fr);gap:10px}
+.stamps .st.g{grid-column:4;grid-row:1/3;font-size:1rem}
+.st{border:1.5px dashed var(--line);border-radius:10px;min-height:150px;padding:10px 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:.78rem;gap:2px;overflow-wrap:break-word;min-width:0}
+.st{font-size:.85rem}.st b{font-size:.84rem}.st .n{color:var(--muted);font-weight:700;font-size:1.1rem}
+.st.f{border-style:solid;border-color:var(--c);background:var(--surface)}
+.st.g{border-color:var(--gift);color:var(--gift);font-weight:700}
+.st.g.ready{border-style:solid;background:var(--gift-soft)}
+#reg{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end}
+#reg .w2{grid-column:span 2}#reg .w3{grid-column:span 3}#reg .w6{grid-column:1/-1}
+#preview{font-weight:600;margin:14px 0 10px}
+#arch{display:flex;flex-direction:column;gap:12px}
+.arch{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.arch p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}.arch p b{color:var(--ink)}
+.arch-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.arch-row .bag.photo{height:62px}.arch-row .bag:not(.photo){width:42px;height:54px}.arch-row .bag:not(.photo) b{top:21px;height:18px;font-size:.6rem}
+.arch-row .free{margin-left:6px;padding-left:18px;border-left:2px dashed var(--gift);display:flex;align-items:flex-end;gap:8px;color:var(--gift);font-weight:700;font-size:.8rem}
+.weight{--c:var(--weight)}.urinary{--c:var(--urinary)}.neutered{--c:var(--neutered)}.otra{--c:var(--otra)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 13px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed="true"]{background:var(--dark);color:var(--bg);border-color:var(--dark)}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px}
+.pt{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 8px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:.82rem;font-weight:600;line-height:1.2}
+.pt:hover{border-color:var(--c)}
+.pt[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c);background:var(--surface)}
+.pt em{font-style:normal;font-size:.68rem;font-weight:700;color:var(--gift)}
+.bag{position:relative;width:54px;height:70px;flex:none;display:block}
+.bag svg{width:100%;height:100%;display:block}
+.bag .b{fill:var(--c)}.bag .t{fill:var(--c);opacity:.65}.bag .l{fill:#fff;opacity:.93}
+.bag b{position:absolute;left:0;right:0;top:27px;height:23px;display:flex;align-items:center;justify-content:center;font:700 .78rem var(--display);color:#1c231a;white-space:nowrap}
+.bag.photo{width:auto;height:96px;display:flex;justify-content:center}
+.bag.photo img{height:100%;width:auto;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.bag.photo b{top:auto;bottom:-4px;left:50%;right:auto;transform:translateX(-50%);height:auto;padding:1px 7px;border-radius:999px;background:var(--c);color:#fff;font-size:.72rem}
+.st .bag.photo{height:92px;margin-bottom:6px}
+.pt{border-bottom:4px solid var(--c)}
+#f-go{scroll-margin-bottom:20px}
+#sizes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.size{border:1.5px solid var(--line);background:var(--bg);border-radius:25px;padding:9px 18px;cursor:pointer;font:700 1.1rem var(--display)}
+.size small{display:block;font:500 .75rem var(--body);color:var(--muted)}
+.size[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+#more{margin-top:12px}#more summary{cursor:pointer;color:var(--muted);font-size:.88rem;margin-bottom:10px}
+#banner{display:flex;align-items:center;gap:14px}#banner .bag{width:46px;height:60px}#banner .bag b{top:23px;height:20px;font-size:.66rem}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th{text-align:left;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
+.tag.g{background:var(--gift-soft);color:var(--gift)}
+.scroll{overflow-x:auto}
+@media (max-width:900px){
+  main{grid-template-columns:232px 1fr}
+  #detail,#view-sum,#view-pend,#view-virbac{padding:14px}
+  .card{padding:16px}
+  .stamps{grid-template-columns:repeat(3,1fr)}
+  .stamps .st.g{grid-column:1/-1;grid-row:auto;min-height:60px}
+  #list button{grid-template-columns:1fr;}
+  #list .dots,#list .pill{grid-row:auto;grid-column:1;justify-self:start;margin-top:4px}
+}
+@media (max-width:760px){
+  main{grid-template-columns:1fr}
+  #detail{display:none}
+  body.sel #side{display:none} body.sel #detail{display:flex}
+  #back{display:inline-block}
+  .stamps{grid-template-columns:repeat(3,1fr)}
+  .stamps .st.g{grid-column:1/-1;grid-row:auto;min-height:56px}
+  #reg{grid-template-columns:repeat(2,1fr)}#reg .w2,#reg .w3{grid-column:span 1}#reg .w6{grid-column:1/-1}
+}
+</style>
+  <section id="detail" aria-live="polite">
+    <p id="d-empty">Cerca una mascota a l'esquerra o crea una cartilla nova per registrar el seu primer sac.</p>
+    <div id="d-body">
+      <div class="d-head">
+        <button type="button" class="btn ghost" id="back">← Torna</button>
+        <h2 id="d-pet"></h2><p id="d-owner"></p>
+        <span class="sp"><button type="button" class="btn ghost" id="edit-pet">Edita les dades</button><button type="button" class="btn ghost warn" id="del-pet">Elimina la cartilla</button></span>
+      </div>
+      <div id="banner"></div>
+      <div class="card">
+        <h3>Cartilla <span class="num" id="d-count" style="color:var(--muted);font-weight:500"></span></h3>
+        <div id="stamps" class="stamps"></div>
+        <p id="st-hint" style="margin:12px 0 0;color:var(--muted);font-size:.85rem">Clica un sac per modificar-lo o eliminar-lo, per exemple si te'l retornen.</p>
+        <div id="bag-edit"></div>
+      </div>
+      <form class="card" id="reg-form">
+        <h3>Registra un sac</h3>
+        <div id="fams" class="chips" role="group" aria-label="Gamma"></div>
+        <div id="tiles"></div>
+        <div id="sizes"></div>
+        <p id="preview"></p>
+        <button class="btn primary" type="submit" id="f-go" style="width:100%">Registra el sac</button>
+        <details id="more">
+          <summary>Més opcions: una altra data, tipus de sac o producte fora de catàleg</summary>
+          <div id="reg">
+            <label class="w3">Data<input id="f-date" type="date"></label>
+            <label class="w3">Tipus<select id="f-type"><option value="auto">Automàtic</option><option value="paid">Comprat (segell)</option><option value="welcome">Gratuït de benvinguda</option><option value="free">Gratuït 6+1</option></select></label>
+            <label class="w3">Producte<input id="f-ref" list="refs" placeholder="Nom del producte" autocomplete="off"></label>
+            <label class="w2">Gamma<select id="f-fam"><option value="otra">Una altra referència HPM</option><option value="weight">Weight</option><option value="urinary">Urinary</option><option value="neutered">Neutered</option></select></label>
+            <label>Kg<input id="f-kg" type="number" min="0" step="0.1" inputmode="decimal"></label>
+            <input id="f-price" type="hidden">
+          </div>
+        </details>
+        <datalist id="refs"></datalist>
+      </form>
+      <div class="card" id="arch-card">
+        <h3>Cartilles completades <span class="num" id="arch-n" style="color:var(--muted);font-weight:500"></span></h3>
+        <div id="arch"></div>
+      </div>
+      <div class="card">
+        <h3>Historial</h3>
+        <div class="scroll"><table id="hist" class="tbl"><thead><tr><th>Data</th><th>Referència</th><th>Kg</th><th>PVP</th><th>Tipus</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+#view-sum>div{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--surface);border-radius:var(--r);padding:16px 18px;box-shadow:0 1px 8px rgba(0,0,0,.06);border-top:4px solid var(--accent)}
+.tile b{display:block;font:600 2rem var(--display)}
+.tile span{color:var(--muted);font-size:.88rem}
+.tile.g b{color:var(--gift)}
+.sum-list{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.sum-list button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--dark);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+<section id="view-sum">
+  <div>
+    <div class="tiles">
+      <div class="tile"><b class="num" id="s-pets">0</b><span>Mascotes amb cartilla</span></div>
+      <div class="tile g"><b class="num" id="s-pend">0</b><span>Amb sac gratuït pendent de recollir</span></div>
+      <div class="tile"><b class="num" id="s-month">0</b><span>Sacs gratuïts lliurats aquest mes</span></div>
+      <div class="tile"><b class="num" id="s-total">0</b><span>Sacs gratuïts lliurats en total</span></div>
+    </div>
+    <div class="card"><h3>Proper sac gratuït</h3><ul class="sum-list" id="s-ready"></ul></div>
+    <div class="card"><h3>Els falta un sac per completar la cartilla</h3><ul class="sum-list" id="s-near"></ul></div>
+    <div class="card"><h3>Sacs gratuïts lliurats</h3>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Data</th><th>NHC</th><th>Mascota</th><th>Client</th><th>Referència</th><th>Kg</th><th>Motiu</th></tr></thead><tbody id="s-free"></tbody></table></div>
+    </div>
+  </div>
+</section>
+<section id="view-pend">
+  <div><div class="card">
+    <h3>Pendents de confirmar</h3>
+    <p style="margin:-6px 0 16px;color:var(--muted);font-size:.9rem">Aquí apareix el que detecta la revisió setmanal de Wakyma. No es registra ni es canvia res fins que ho confirmis.</p>
+    <div id="pend"></div>
+  </div></div>
+</section>
+<section id="view-virbac">
+  <div>
+    <div class="card">
+      <div class="vb-head"><h3>Per demanar a Virbac <span class="num" id="vb-n" style="color:var(--muted);font-weight:500"></span></h3><button type="button" class="btn" id="vb-copy">Copia la llista</button></div>
+      <p style="margin:-6px 0 16px;color:var(--muted);font-size:.9rem">Cartilles amb els 6 sacs comprats. Marca la casella quan hagis reportat el sac a Virbac: quedarà ratllat i passarà a l'històric.</p>
+      <div id="vb-todo" class="vb-list"></div>
+    </div>
+    <div class="card">
+      <h3>Històric de demanats <span class="num" id="vb-dn" style="color:var(--muted);font-weight:500"></span></h3>
+      <div id="vb-done" class="vb-list"></div>
+    </div>
+  </div>
+</section>
+<style>
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#login.on{display:flex}
+#login form{background:var(--surface);border-radius:var(--r);box-shadow:0 2px 16px rgba(0,0,0,.08);border-top:10px solid var(--accent);padding:28px 26px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+#login img{height:54px;width:auto;align-self:center}
+#login h2{font-size:1rem;font-weight:600;text-align:center;text-transform:uppercase;letter-spacing:.08em;color:var(--dark)}
+#login-msg{margin:0;min-height:1.2em;font-size:.88rem;color:var(--danger);text-align:center}
+#logout{margin-left:6px}
+</style>
+<div id="login">
+  <form id="login-form">
+    <img src="img/logo-vetpineda.png" alt="Clínica veterinària Vetpineda">
+    <h2>Cartilla fidelització HPM</h2>
+    <label>Correu<input id="l-email" type="email" required autocomplete="username"></label>
+    <label>Contrasenya<input id="l-pass" type="password" required autocomplete="current-password"></label>
+    <p id="login-msg" role="alert"></p>
+    <button class="btn primary" type="submit" id="l-go">Entra</button>
+  </form>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const WELCOME = ['weight','urinary','neutered'];
+const TYPE = {paid:'Segell', welcome:'Gratuït benvinguda', free:'Gratuït 6+1'};
+const S = {pets:[], bags:[], pending:[], orders:[], products:[], fam:'all', line:null, sel:null, q:'', tab:'cards', loaded:false};
+let db = null;
+
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (attrs||{})) { if (k==='class') e.className=attrs[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); }
+  for (const c of kids) if (c!=null) e.append(c);
+  return e;
+}
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'i'+Date.now()+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'');
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const fdate = s => { const p=String(s||'').split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0].slice(2) : ''; };
+const fkg = n => (Math.round(n*10)/10).toLocaleString('ca-ES')+' kg';
+const feur = n => Number(n).toLocaleString('ca-ES',{style:'currency',currency:'EUR'});
+function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),2600); }
+function notice(t){ const e=$('notice'); e.textContent=t||''; e.classList.toggle('on',!!t); }
+
+const FAMS = [['all','Totes'],['weight','Weight'],['urinary','Urinary'],['neutered','Neutered'],['otra','Altres']];
+function bag(fam, label, img){
+  if (img && /^img\/[\w.-]+$/.test(img)){
+    const ph = el('span',{class:'bag photo '+(fam||'otra')}, el('img',{src:img,alt:'',loading:'lazy'}));
+    if (label) ph.append(el('b',null,label));
+    return ph;
+  }
+  const d = el('span',{class:'bag '+(fam||'otra')});
+  d.innerHTML = '<svg viewBox="0 0 60 78" aria-hidden="true"><path class="t" d="M8 2H52V11H8Z"/><path class="b" d="M8 9H52L56 70Q56 76 50 76H10Q4 76 4 70Z"/><rect class="l" x="10" y="30" width="40" height="26" rx="4"/></svg>';
+  d.append(el('b',null,label||''));
+  return d;
+}
+const prodOf = ref => S.products.find(x=>x.name===ref);
+const short = l => l.code || l.line.split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).map(w=>w[0].toUpperCase()).join('').slice(0,3);
+function linesFor(p){
+  const m = new Map();
+  S.products.filter(x=>!p.species||x.species===p.species).forEach(x=>{
+    if(!m.has(x.line)) m.set(x.line,{line:x.line,code:x.code,fam:x.fam,img:x.img,items:[]});
+    m.get(x.line).items.push(x);
+  });
+  const order = {weight:0,urinary:1,neutered:2,otra:3};
+  return [...m.values()].map(l=>(l.items.sort((a,b)=>a.kg-b.kg),l)).sort((a,b)=>order[a.fam]-order[b.fam]||a.line.localeCompare(b.line,'es'));
+}
+function setProduct(x){
+  $('f-ref').value=x?x.name:''; $('f-kg').value=x?x.kg:''; $('f-price').value=x&&x.price!=null?x.price:''; $('f-fam').value=x?x.fam:'otra';
+}
+function renderPicker(p){
+  const st = status(p.id), lines = linesFor(p);
+  $('fams').replaceChildren(...FAMS.map(([k,t])=>el('button',{type:'button',class:'chip '+k,'aria-pressed':String(S.fam===k),onclick:()=>{S.fam=k;renderPicker(p);}}, k==='all'?null:el('i'), t)));
+  const shown = lines.filter(l=>S.fam==='all'||l.fam===S.fam);
+  $('tiles').replaceChildren(...shown.map(l=>el('button',{type:'button',class:'pt '+l.fam,'aria-pressed':String(S.line===l.line),onclick:()=>{S.line=l.line; setProduct(l.items.length===1?l.items[0]:null); renderPicker(p); preview(); $('f-go').scrollIntoView({behavior:'smooth',block:'end'});}},
+    bag(l.fam,l.img?'':short(l),l.img), el('span',null,l.line), (!st.any && WELCOME.includes(l.fam)) ? el('em',null,'1r sac gratuït') : null)));
+  if(!S.products.length) $('tiles').replaceChildren(el('p',{class:'empty',style:'padding:0'},'Carregant el catàleg…'));
+  const cur = lines.find(l=>l.line===S.line), ref = $('f-ref').value;
+  $('sizes').replaceChildren(...(cur?cur.items:[]).map(x=>el('button',{type:'button',class:'size','aria-pressed':String(ref===x.name),onclick:()=>{setProduct(x); renderPicker(p); preview();}}, fkg(x.kg))));
+}
+
+/* ---- Reglas de la promoción ---- */
+function bagsOf(id){
+  return S.bags.filter(b=>b.petId===id).sort((a,b)=> a.date<b.date?-1 : a.date>b.date?1 : (a.createdAt||0)-(b.createdAt||0));
+}
+function status(id){
+  const bags = bagsOf(id); let last=-1;
+  bags.forEach((b,i)=>{ if(b.type==='free') last=i; });
+  const cycle = bags.slice(last+1).filter(b=>b.type==='paid');
+  return {bags, cycle, stamps:Math.min(cycle.length,6), nextFree:cycle.length>=6, any:bags.length>0};
+}
+function doneCards(id){
+  const out=[]; let cur=[];
+  for (const b of bagsOf(id)){ if(b.type==='paid') cur.push(b); else if(b.type==='free'){ out.push({stamps:cur, free:b}); cur=[]; } }
+  return out;
+}
+function fullCards(id){
+  const out=[]; let cur=[], n=1;
+  for (const b of bagsOf(id)){ if(b.type==='paid') cur.push(b); else if(b.type==='free'){ if(cur.length) out.push({n, stamps:cur.slice(0,6), free:b}); cur=[]; n++; } }
+  if (cur.length>=6) out.push({n, stamps:cur.slice(0,6), free:null});
+  return out;
+}
+function autoType(st, fam){
+  if (st.nextFree) return 'free';
+  if (!st.any && WELCOME.includes(fam)) return 'welcome';
+  return 'paid';
+}
+function average(cycle){
+  const six = cycle.slice(0,6); if(!six.length) return null;
+  const kg = six.reduce((s,b)=>s+(+b.kg||0),0)/six.length;
+  const priced = six.filter(b=>b.price!=null && b.price!=='');
+  const eur = priced.length===six.length ? priced.reduce((s,b)=>s+(+b.price),0)/six.length : null;
+  const mix = {}; six.forEach(b=>{ const k=b.ref+' '+fkg(+b.kg||0); mix[k]=(mix[k]||0)+1; });
+  return {kg, eur, mix:Object.entries(mix).sort((a,b)=>b[1]-a[1]).map(([k,n])=>n+'× '+k).join(' · ')};
+}
+
+/* ---- Guardado ---- */
+const sb = window.supabase.createClient('https://xqdeseascmszdjdpqehw.supabase.co', 'sb_publishable_mXeqTS5fRTlfQplxAvSESg_h4zTQyZk');
+const COLS = ['pets','bags','pending','orders'];
+async function put(col, id, data){
+  const {error} = await sb.from('docs').upsert({col, id, data});
+  if (error) throw error;
+  const arr=S[col], i=arr.findIndex(x=>x.id===id), row={id,...data};
+  if(i<0) arr.push(row); else arr[i]=row;
+  render();
+}
+async function del(col, id){
+  const {error} = await sb.from('docs').delete().eq('col',col).eq('id',id);
+  if (error) throw error;
+  S[col]=S[col].filter(x=>x.id!==id); render();
+}
+async function loadAll(){
+  const g={pets:[],bags:[],pending:[],orders:[]};
+  for (let from=0;;from+=1000){
+    const {data,error} = await sb.from('docs').select('col,id,data').order('col').order('id').range(from, from+999);
+    if (error) throw error;
+    for (const r of data) if (g[r.col]) g[r.col].push({id:r.id,...r.data});
+    if (data.length<1000) break;
+  }
+  Object.assign(S,g); S.loaded=true; notice(''); render();
+}
+let reloadT=null, writing=0;
+function reloadSoon(){ clearTimeout(reloadT); reloadT=setTimeout(()=>{ loadAll().catch(()=>notice('Ara mateix no es pot accedir a les dades. Revisa la connexió.')); }, 600); }
+function fail(e){ console.error(e); toast(e && e.code==='quota_exceeded' ? 'La base de dades és plena: no s\'ha desat' : 'No s\'ha pogut desar. Torna-ho a provar.'); }
+
+/* ---- Pintado ---- */
+function renderList(){
+  const q = S.q.trim().toLowerCase(), ul = $('list');
+  const pets = S.pets.filter(p=>!q || [p.nhc,p.pet,p.owner,p.phone].some(v=>String(v||'').toLowerCase().includes(q)))
+    .sort((a,b)=>String(a.pet).localeCompare(String(b.pet),'ca'));
+  ul.replaceChildren();
+  if (!S.loaded){ ul.append(el('li',{class:'empty'},'Carregant cartilles…')); return; }
+  if (!pets.length){ ul.append(el('li',{class:'empty'}, S.pets.length ? 'Cap mascota coincideix amb la cerca.' : 'Encara no hi ha cartilles. Crea la primera amb «Nova mascota».')); return; }
+  for (const p of pets){
+    const st = status(p.id);
+    const mark = st.nextFree ? el('span',{class:'pill'},'Sac gratuït')
+      : el('span',{class:'dots','aria-label':st.stamps+' de 6 segells'}, ...[0,1,2,3,4,5].map(i=>el('i',{class:i<st.stamps?'f':''})));
+    ul.append(el('li',null, el('button',{type:'button','aria-current':String(S.sel===p.id), onclick:()=>select(p.id)},
+      el('span',{class:'pn'},p.pet), mark, el('span',{class:'on'}, (p.nhc?'NHC '+p.nhc:'Sense NHC')))));
+  }
+}
+function stampCell(s,i){
+  const pr = s && prodOf(s.ref);
+  return s ? el('div',{class:'st f '+(s.fam||'otra'),title:s.ref}, bag(s.fam,fkg(+s.kg||0),pr&&pr.img), el('span',null,pr?pr.line:s.ref), el('span',{class:'num',style:'color:var(--muted)'},fdate(s.date)))
+           : el('div',{class:'st'}, el('span',{class:'n'},String(i+1)));
+}
+let shownEdit=null, editBusy=false;
+function renderBagEdit(p){
+  const box=$('bag-edit'), b=S.bags.find(x=>x.id===S.editBag && x.petId===p.id);
+  $('st-hint').style.display = status(p.id).bags.length ? '' : 'none';
+  if(!b){ S.editBag=null; shownEdit=null; box.classList.remove('on'); box.replaceChildren(); return; }
+  if(shownEdit===b.id) return;
+  shownEdit=b.id;
+  const prods=S.products.filter(x=>!p.species||x.species===p.species).sort((a,c)=>a.name.localeCompare(c.name,'ca'));
+  const sel=el('select',{id:'be-ref'}, ...(prods.some(x=>x.name===b.ref)?[]:[el('option',{value:b.ref},b.ref)]), ...prods.map(x=>el('option',{value:x.name},x.name)));
+  sel.value=b.ref;
+  const date=el('input',{id:'be-date',type:'date'}); date.value=b.date||today();
+  const type=el('select',{id:'be-type'}, el('option',{value:'paid'},'Comprat (segell)'), el('option',{value:'welcome'},'Gratuït de benvinguda'), el('option',{value:'free'},'Gratuït 6+1'));
+  type.value=b.type||'paid';
+  const close=()=>{ S.editBag=null; renderDetail(); };
+  const run=fn=>{ if(editBusy) return; editBusy=true; fn().catch(fail).finally(()=>{editBusy=false;}); };
+  const save=el('button',{type:'button',class:'btn primary',onclick:()=>run(async()=>{
+    const pr=prodOf(sel.value), d={...b}; delete d.id;
+    d.ref=sel.value; d.date=date.value||b.date; d.type=type.value;
+    if(pr){ d.kg=pr.kg; d.price=pr.price; d.fam=pr.fam; }
+    await put('bags',b.id,d); toast('Sac modificat'); close();
+  })},'Desa els canvis');
+  const rm=el('button',{type:'button',class:'btn',style:'color:var(--danger);border-color:var(--danger)'},'Elimina el sac');
+  rm.addEventListener('click',()=>{ if(!rm.dataset.sure){ rm.dataset.sure='1'; rm.textContent='Segur? Elimina'; setTimeout(()=>{delete rm.dataset.sure; rm.textContent='Elimina el sac';},3500); return; }
+    run(async()=>{ await del('bags',b.id); toast('Sac eliminat'); close(); }); });
+  box.replaceChildren(
+    el('h4',null,'Modifica el sac del '+fdate(b.date)),
+    el('div',{class:'grid'}, el('label',null,'Producte',sel), el('label',null,'Data',date), el('label',null,'Tipus',type)),
+    el('div',{class:'row'}, save, rm, el('button',{type:'button',class:'btn ghost',onclick:close},'Tanca')));
+  box.classList.add('on');
+}
+function renderDetail(){
+  const p = S.pets.find(x=>x.id===S.sel);
+  $('detail').classList.toggle('on', !!p);
+  document.body.classList.toggle('sel', !!p);
+  if (!p) return;
+  const st = status(p.id);
+  $('d-pet').textContent = p.pet;
+  $('d-owner').textContent = (p.nhc?'NHC '+p.nhc:'Sense NHC: edita les dades per vincular-la')+' · '+(p.species==='gato'?'Gat':'Gos')+' · '+p.owner+(p.phone?' · '+p.phone:'');
+  const done = doneCards(p.id);
+  $('d-count').textContent = 'núm. '+(done.length+1)+' · '+st.stamps+' de 6 segells';
+  $('arch-card').style.display = done.length ? '' : 'none';
+  $('arch-n').textContent = done.length ? '· '+done.length : '';
+  const mini = b => { const pr=prodOf(b.ref); const e=bag(b.fam,fkg(+b.kg||0),pr&&pr.img); e.title=b.ref+' · '+fdate(b.date); return e; };
+  $('arch').replaceChildren(...done.map((c,i)=>el('div',{class:'arch'},
+    el('p',null, el('b',null,'Cartilla núm. '+(i+1)), ' · completada el '+fdate(c.free.date)+(c.stamps.length?' · segells del '+fdate(c.stamps[0].date)+' al '+fdate(c.stamps[c.stamps.length-1].date):'')),
+    el('div',{class:'arch-row'}, ...c.stamps.map(mini), el('span',{class:'free'}, mini(c.free), 'Sac gratuït')))).reverse());
+  const b = $('banner'); b.className = ''; b.replaceChildren();
+  if (st.nextFree){
+    const a = average(st.cycle); b.className='gift';
+    b.append(bag('otra',fkg(a.kg)), el('span',null,'Cartilla completa: el proper sac és gratuït, de '+fkg(a.kg)+' de mitjana.',
+      el('small',null,'Mitjana de kg dels 6 sacs comprats.')));
+  } else if (!st.any){
+    b.append(el('span',null,'Cartilla nova.', el('small',null,'Si el primer sac és Weight, Urinary o Neutered, és gratuït i no suma segell.')));
+  } else {
+    const left = 6-st.stamps;
+    b.append(el('span',null,left===1 ? 'Li falta 1 sac per al gratuït.' : 'Li falten '+left+' sacs per al gratuït.'));
+  }
+  const box = $('stamps'); box.replaceChildren();
+  for (let i=0;i<6;i++){
+    const s = st.cycle[i];
+    const cell = stampCell(s,i);
+    if (s){
+      cell.setAttribute('role','button'); cell.tabIndex=0; cell.classList.toggle('sel',S.editBag===s.id);
+      const open=()=>{ S.editBag = S.editBag===s.id ? null : s.id; renderDetail(); };
+      cell.addEventListener('click',open); cell.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
+    }
+    box.append(cell);
+  }
+  box.append(el('div',{class:'st g'+(st.nextFree?' ready':'')}, st.nextFree?'GRATUÏT ara':'Gratuït'));
+  const tb = $('hist').tBodies[0]; tb.replaceChildren();
+  if (!st.bags.length) tb.append(el('tr',null, el('td',{colspan:'6',style:'color:var(--muted)'},'Sense sacs registrats.')));
+  for (const s of st.bags.slice().reverse()){
+    const ed = el('button',{type:'button',class:'btn ghost',onclick:()=>{ S.editBag=s.id; renderDetail(); $('bag-edit').scrollIntoView({behavior:'smooth',block:'center'}); }},'Edita');
+    const rm = el('button',{type:'button',class:'btn ghost warn'},'Esborra');
+    rm.addEventListener('click',()=>{ if(rm.dataset.sure){ del('bags',s.id).catch(fail); } else { rm.dataset.sure='1'; rm.textContent='Segur? Esborra'; setTimeout(()=>{delete rm.dataset.sure; rm.textContent='Esborra';},3500); } });
+    tb.append(el('tr',null, el('td',{class:'num'},fdate(s.date)), el('td',null,s.ref), el('td',{class:'num'},fkg(+s.kg||0)),
+      el('td',{class:'num'}, s.price!=null&&s.price!==''?feur(s.price):'—'),
+      el('td',null, el('span',{class:'tag'+(s.type==='paid'?'':' g')},TYPE[s.type]||s.type)), el('td',{style:'text-align:right;white-space:nowrap'},ed,rm)));
+  }
+  renderBagEdit(p);
+  renderPicker(p);
+  preview();
+}
+function preview(){
+  const p = S.pets.find(x=>x.id===S.sel); if(!p) return;
+  const st = status(p.id), pick = $('f-type').value, t = pick==='auto' ? autoType(st,$('f-fam').value) : pick;
+  let msg; const ref=$('f-ref').value.trim(), pr=prodOf(ref);
+  if (!ref){ $('preview').textContent='Tria el producte i la mida del sac.'; $('preview').style.color='var(--muted)'; $('f-go').textContent='Registra el sac'; return; }
+  const what=(pr?pr.line+' · '+fkg(pr.kg):ref)+': ';
+  if (t==='free') msg = 'Aquest sac surt GRATUÏT per la cartilla 6+1. La cartilla es desa com a completada i en comença una de nova.';
+  else if (t==='welcome') msg = 'Aquest sac surt GRATUÏT: sac de benvinguda. No suma segell.';
+  else msg = st.nextFree ? 'Es registrarà com a comprat, tot i que té un sac gratuït pendent.' : 'Aquest sac suma el segell '+(st.stamps+1)+' de 6.';
+  $('preview').textContent = what+msg;
+  $('preview').style.color = t==='paid' ? 'var(--accent-ink)' : 'var(--gift)';
+  $('f-go').textContent = t==='paid' ? 'Registra el sac' : 'Registra el sac gratuït';
+}
+function renderSum(){
+  const name = id => S.pets.find(p=>p.id===id);
+  const sts = S.pets.map(p=>({p, st:status(p.id)}));
+  const free = S.bags.filter(b=>b.type!=='paid' && name(b.petId)).sort((a,b)=>a.date<b.date?1:-1);
+  const m = today().slice(0,7);
+  $('s-pets').textContent = S.pets.length;
+  $('s-pend').textContent = sts.filter(x=>x.st.nextFree).length;
+  $('s-month').textContent = free.filter(b=>String(b.date).startsWith(m)).length;
+  $('s-total').textContent = free.length;
+  const chips = (ul, rows, none) => { ul.replaceChildren(); if(!rows.length) ul.append(el('li',{style:'color:var(--muted)'},none));
+    rows.forEach(x=>ul.append(el('li',null, el('button',{type:'button',onclick:()=>{ setTab('cards'); select(x.p.id); }}, x.p.pet+' · '+x.p.owner)))); };
+  chips($('s-ready'), sts.filter(x=>x.st.nextFree), 'Ara mateix ningú té la cartilla completa.');
+  chips($('s-near'), sts.filter(x=>x.st.stamps===5 && !x.st.nextFree), 'Cap cartilla és a un sac de completar-se.');
+  const tb = $('s-free'); tb.replaceChildren();
+  if (!free.length) tb.append(el('tr',null, el('td',{colspan:'7',style:'color:var(--muted);padding:8px'},'Encara no s\'ha lliurat cap sac gratuït.')));
+  free.forEach(b=>{ const p=name(b.petId); tb.append(el('tr',null, el('td',{class:'num'},fdate(b.date)), el('td',{class:'num'},p.nhc||'—'), el('td',null,p.pet), el('td',null,p.owner), el('td',null,b.ref), el('td',{class:'num'},fkg(+b.kg||0)), el('td',null, el('span',{class:'tag g'},TYPE[b.type]||b.type)))); });
+}
+function render(){
+  if (S.sel && S.loaded && !S.pets.some(p=>p.id===S.sel)) S.sel=null;
+  renderList(); renderDetail(); renderSum(); renderPend(); renderVirbac();
+  const cur = S.pets.find(x=>x.id===S.sel);
+  const refs = [...new Set(S.products.filter(p=>!cur||!cur.species||p.species===cur.species).map(p=>p.name).concat(S.products.length?[]:S.bags.map(b=>b.ref)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('refs').replaceChildren(...refs.map(r=>el('option',{value:r})));
+}
+function select(id){ S.sel=id; S.editBag=null; S.line=null; S.fam='all'; setProduct(null); $('f-type').value='auto'; render(); }
+function setTab(t){ S.tab=t; ['sum','pend','virbac'].forEach(k=>document.body.classList.toggle(k,t===k)); ['cards','pend','virbac','sum'].forEach(k=>$('tab-'+k).setAttribute('aria-pressed',String(t===k))); }
+
+/* ---- Pendientes de confirmar (los escribe la revisión semanal de Wakyma) ---- */
+const KIND = {venta_sin_marcar:'Venda sense marcar a la cartilla', venta_sin_cartilla:'Venda a una mascota sense cartilla', datos_distintos:'Dades diferents de les de Wakyma', aviso:'Avís de la revisió'};
+const EFFECT = {venta_sin_marcar:'En confirmar es registra el sac a la seva cartilla.', venta_sin_cartilla:'En confirmar es crea la cartilla de la mascota i es registra el sac.', datos_distintos:'En confirmar s\'actualitzen les dades de la fitxa amb les de Wakyma.'};
+function petFor(x){ return S.pets.find(q=>q.id===x.petId) || S.pets.find(q=>x.nhc!=null && x.nhc!=='' && String(q.nhc)===String(x.nhc)); }
+function setPend(x, status){ const d={...x}; delete d.id; d.status=status; d.resolvedAt=Date.now(); return put('pending',x.id,d); }
+async function confirmPend(x){
+  let p = petFor(x);
+  const full = ((x.ownerName||'')+' '+(x.ownerSurname||'')).trim();
+  if (x.kind==='datos_distintos'){
+    if(!p) throw {message:'La mascota ja no té cartilla'};
+    const d={...p}; delete d.id;
+    if(x.pet) d.pet=x.pet; if(x.ownerName) d.ownerName=x.ownerName; if(x.ownerSurname) d.ownerSurname=x.ownerSurname; if(full) d.owner=full;
+    await put('pets',p.id,d);
+  } else if (x.kind==='venta_sin_marcar' || x.kind==='venta_sin_cartilla'){
+    if(!p){
+      if(x.kind==='venta_sin_marcar' || !x.nhc || !x.pet) throw {message:'No es troba la cartilla d\'aquesta mascota'};
+      const id=uid(), d={nhc:String(x.nhc), pet:x.pet, ownerName:x.ownerName||'', ownerSurname:x.ownerSurname||'', owner:full, phone:'', species:x.species==='gato'?'gato':'perro', createdAt:Date.now()};
+      await put('pets',id,d); p={id,...d}; if(!S.pets.some(q=>q.id===id)) S.pets.push(p);
+    }
+    const pr=prodOf(x.ref), n=Math.max(1,Math.min(10,parseInt(x.qty)||1));
+    for(let i=0;i<n;i++){
+      const fam=pr?pr.fam:(x.fam||'otra'), bid=uid();
+      const data={petId:p.id, fam, ref:x.ref, kg:pr?pr.kg:(+x.kg||0), price:pr?pr.price:null, date:x.date||today(), type:autoType(status(p.id),fam), createdAt:Date.now()+i, source:'wakyma'};
+      await put('bags',bid,data); if(!S.bags.some(b=>b.id===bid)) S.bags.push({id:bid,...data});
+    }
+  }
+  await setPend(x,'confirmed');
+}
+/* ---- Sacs gratuïts per demanar a Virbac ---- */
+function virbacRows(){
+  const rows=[];
+  for (const p of S.pets) for (const c of fullCards(p.id)){
+    const id=p.id+'-c'+c.n, o=S.orders.find(x=>x.id===id), a=average(c.stamps);
+    rows.push({id, p, c, o, kg:a?a.kg:0, last:c.stamps.length?c.stamps[c.stamps.length-1].date:''});
+  }
+  return rows.sort((x,y)=>String(x.last)<String(y.last)?-1:1);
+}
+function virbacText(r){
+  const mix={}; r.c.stamps.forEach(b=>{ mix[b.ref]=(mix[b.ref]||0)+1; });
+  return (r.p.nhc?'NHC '+r.p.nhc:'Sense NHC')+' · '+r.p.pet+' · cartilla núm. '+r.c.n+' · 6 sacs comprats: '+Object.entries(mix).map(([k,n])=>n+'× '+k).join(', ')+' · sac gratuït: mitjana de '+fkg(r.kg);
+}
+let vbBusy=false;
+function renderVirbac(){
+  const rows=virbacRows(), todo=rows.filter(r=>!r.o), done=rows.filter(r=>r.o).sort((x,y)=>(y.o.orderedAt||0)-(x.o.orderedAt||0));
+  const tab=$('tab-virbac'); tab.textContent='Demanar a Virbac'+(todo.length?' ('+todo.length+')':''); tab.classList.toggle('has',todo.length>0);
+  $('vb-n').textContent = todo.length ? '· '+todo.length : '';
+  $('vb-copy').style.display = todo.length ? '' : 'none';
+  $('vb-dn').textContent = done.length ? '· '+done.length : '';
+  const mini = b => { const pr=prodOf(b.ref); const e=bag(b.fam,fkg(+b.kg||0),pr&&pr.img); e.title=b.ref+' · '+fdate(b.date); return e; };
+  const run = fn => { if(vbBusy) return; vbBusy=true; fn().catch(fail).finally(()=>{vbBusy=false;}); };
+  const row = r => {
+    const cb = el('input',{type:'checkbox',class:'vb-cb','aria-label':(r.o?'Desmarca com a demanat: ':'Marca com a demanat: ')+r.p.pet});
+    cb.checked = !!r.o;
+    cb.addEventListener('change',()=>{ if(vbBusy){ cb.checked=!!r.o; return; } run(()=> r.o ? del('orders',r.id) : put('orders',r.id,{petId:r.p.id,card:r.c.n,status:'ordered',orderedAt:Date.now()}).then(()=>toast('Demanat: passa a l\'històric'))); });
+    if (r.o) return el('label',{class:'pd vb done'}, cb,
+      el('div',null,
+        el('h4',null, r.p.pet+' · '+(r.p.nhc?'NHC '+r.p.nhc:'Sense NHC')+' · cartilla núm. '+r.c.n),
+        el('p',null,'Sac gratuït: mitjana de '+fkg(r.kg)+' · 6è sac comprat el '+fdate(r.last)),
+        el('p',{class:'mut'},'Demanat a Virbac el '+fdate(new Date(r.o.orderedAt).toISOString().slice(0,10))+'.')));
+    return el('div',{class:'vb-card'},
+      el('label',{class:'vb-top'}, cb, el('span',null, el('b',null,r.p.pet), ' · '+(r.p.nhc?'NHC '+r.p.nhc:'Sense NHC')+' · '+(r.p.species==='gato'?'Gat':'Gos')+' · cartilla núm. '+r.c.n+' · 6 de 6 segells')),
+      el('div',{class:'stamps'}, ...r.c.stamps.map(stampCell),
+        el('div',{class:'st g ready'}, el('span',null,'Gratuït'), el('span',null,'mitjana de '+fkg(r.kg)), el('span',{style:'font-weight:500;font-size:.78rem'}, r.c.free ? 'Lliurat el '+fdate(r.c.free.date) : 'Encara no lliurat'))));
+  };
+  $('vb-todo').replaceChildren(...(todo.length?todo.map(row):[el('p',{class:'empty',style:'padding:0'},'No hi ha cap sac gratuït per demanar.')]));
+  $('vb-done').replaceChildren(...(done.length?done.map(row):[el('p',{class:'empty',style:'padding:0'},'Encara no s\'ha demanat cap sac.')]));
+}
+let pendBusy=false;
+function renderPend(){
+  const list = S.pending.filter(x=>x.status==='pending').sort((a,b)=>String(a.date||'')<String(b.date||'')?1:-1);
+  const tab=$('tab-pend'); tab.textContent='Pendents'+(list.length?' ('+list.length+')':''); tab.classList.toggle('has',list.length>0);
+  const box=$('pend'); box.replaceChildren();
+  if(!list.length){ box.append(el('p',{class:'empty',style:'padding:0'},'No hi ha res pendent de confirmar.')); return; }
+  for(const x of list){
+    const pr=prodOf(x.ref), sale=x.kind==='venta_sin_marcar'||x.kind==='venta_sin_cartilla', p=petFor(x);
+    const who=[x.nhc?'NHC '+x.nhc:null, x.pet, ((x.ownerName||'')+' '+(x.ownerSurname||'')).trim()||null].filter(Boolean).join(' · ');
+    const run=(fn,msg)=>{ if(pendBusy) return; pendBusy=true; fn().then(()=>{ toast(msg); render(); }).catch(e=>{ if(e&&e.message&&!e.code) toast(e.message); else fail(e); }).finally(()=>{pendBusy=false;}); };
+    const ok=el('button',{type:'button',class:'btn primary',onclick:()=>run(()=>confirmPend(x), sale?'Sac registrat a la cartilla':'Confirmat')}, x.kind==='aviso'?'Vist':'Confirma');
+    const no=x.kind==='aviso'?null:el('button',{type:'button',class:'btn',onclick:()=>run(()=>setPend(x,'dismissed'),'Descartat')},'Descarta');
+    box.append(el('div',{class:'pd'+(sale?'':' info')},
+      sale?bag(pr?pr.fam:'otra', pr?fkg(pr.kg):(x.kg?fkg(+x.kg):''), pr&&pr.img):el('span'),
+      el('div',null, el('h4',null,KIND[x.kind]||'Pendent'),
+        who?el('p',null,who):null,
+        sale?el('p',null,(pr?pr.line+' · '+fkg(pr.kg):String(x.ref||''))+((parseInt(x.qty)||1)>1?' × '+parseInt(x.qty):'')+' · venda del '+fdate(x.date)+(x.invoice?' · factura '+x.invoice:'')):null,
+        x.kind==='datos_distintos'&&p?el('p',{class:'mut'},'A l\'app: '+[p.pet,p.owner].filter(Boolean).join(' · ')):null,
+        x.note?el('p',{class:'mut'},String(x.note)):null,
+        EFFECT[x.kind]?el('p',{class:'mut'},EFFECT[x.kind]):null),
+      el('div',{class:'acts'}, ok, no)));
+  }
+}
+
+/* ---- Eventos ---- */
+$('tab-cards').onclick=()=>setTab('cards'); $('tab-sum').onclick=()=>setTab('sum'); $('tab-pend').onclick=()=>setTab('pend'); $('tab-virbac').onclick=()=>setTab('virbac');
+$('vb-copy').onclick=()=>{ const t=virbacRows().filter(r=>!r.o).map(virbacText).join('\n'); navigator.clipboard.writeText(t).then(()=>toast('Llista copiada'),()=>toast('No s\'ha pogut copiar')); };
+$('q').addEventListener('input',e=>{ S.q=e.target.value; renderList(); });
+$('new-toggle').onclick=()=>{ if($('new-form').classList.contains('on')){ $('new-form').classList.remove('on'); S.editId=null; } else openForm(null); };
+$('back').onclick=()=>{ S.sel=null; render(); };
+['f-fam','f-type','f-kg'].forEach(i=>$(i).addEventListener('change',preview));
+$('f-ref').addEventListener('input',e=>{
+  const v=e.target.value.trim().toLowerCase(), p=S.products.find(x=>String(x.name).toLowerCase()===v);
+  if(!p){ preview(); return; }
+  if(p.fam) $('f-fam').value=p.fam;
+  if(p.kg!=null) $('f-kg').value=p.kg;
+  $('f-price').value = p.price!=null ? p.price : '';
+  preview();
+});
+const norm = v => String(v||'').trim().replace(/\s+/g,' ');
+function openForm(p){
+  S.editId = p ? p.id : null;
+  $('n-nhc').value=p?(p.nhc||''):''; $('n-pet').value=p?p.pet:''; $('n-species').value=p?(p.species||'perro'):'perro';
+  $('n-name').value=p?(p.ownerName||p.owner||''):''; $('n-surname').value=p?(p.ownerSurname||''):''; $('n-phone').value=p?(p.phone||''):'';
+  $('n-go').textContent = p ? 'Desa els canvis' : 'Crea la cartilla';
+  $('new-form').classList.add('on'); document.body.classList.remove('sel'); $('n-nhc').focus();
+}
+$('n-cancel').onclick=()=>{ $('new-form').classList.remove('on'); S.editId=null; render(); };
+$('new-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const prev = S.pets.find(x=>x.id===S.editId), id = prev ? prev.id : uid();
+  const nhc=norm($('n-nhc').value), ownerName=norm($('n-name').value), ownerSurname=norm($('n-surname').value);
+  const data={nhc, pet:norm($('n-pet').value), ownerName, ownerSurname, owner:(ownerName+' '+ownerSurname).trim(), phone:norm($('n-phone').value), species:$('n-species').value, createdAt:prev?prev.createdAt:Date.now()};
+  if(!data.nhc||!data.pet||!ownerName||!ownerSurname) return;
+  const dup = S.pets.find(x=>x.id!==id && String(x.nhc||'').toLowerCase()===nhc.toLowerCase());
+  if(dup){ toast('Ja existeix una cartilla amb el NHC '+nhc+': '+dup.pet); select(dup.id); $('new-form').classList.remove('on'); return; }
+  put('pets',id,data).then(()=>{ e.target.reset(); S.editId=null; $('new-form').classList.remove('on'); S.q=''; $('q').value=''; select(id); }).catch(fail);
+});
+$('edit-pet').onclick=()=>{ const p=S.pets.find(x=>x.id===S.sel); if(p) openForm(p); };
+let busy=false;
+$('reg-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const p=S.pets.find(x=>x.id===S.sel); if(!p||busy) return;
+  const st=status(p.id), pick=$('f-type').value, type = pick==='auto' ? autoType(st,$('f-fam').value) : pick;
+  const price=$('f-price').value;
+  const data={petId:p.id, fam:$('f-fam').value, ref:$('f-ref').value.trim(), kg:parseFloat($('f-kg').value)||0, price:price===''?null:parseFloat(price), date:$('f-date').value||today(), type, createdAt:Date.now()};
+  if(!data.ref || !data.kg){ toast('Tria el producte i la mida del sac'); return; }
+  busy=true;
+  put('bags',uid(),data).then(()=>{ toast(type==='paid'?'Segell registrat':'Sac gratuït registrat'); $('f-type').value='auto'; S.line=null; setProduct(null); $('f-date').value=today(); render(); }).catch(fail).finally(()=>{busy=false;});
+});
+$('del-pet').addEventListener('click',function(){
+  const p=S.pets.find(x=>x.id===S.sel); if(!p) return;
+  if(!this.dataset.sure){ this.dataset.sure='1'; this.textContent='Segur? S\'esborren els seus sacs'; setTimeout(()=>{delete this.dataset.sure; this.textContent='Elimina la cartilla';},3500); return; }
+  delete this.dataset.sure; this.textContent='Elimina la cartilla';
+  (async()=>{ for(const b of bagsOf(p.id)) await del('bags',b.id); for(const o of S.orders.filter(x=>x.petId===p.id)) await del('orders',o.id); await del('pets',p.id); S.sel=null; render(); })().catch(fail);
+});
+
+/* ---- Arranque ---- */
+function start(saved){
+  saved=saved||{}; S.sel=saved.sel||null; S.q=saved.q||''; $('q').value=S.q; setTab(['sum','pend','virbac'].includes(saved.tab)?saved.tab:'cards');
+  $('f-date').value=today(); render();
+  fetch('products.json').then(r=>r.json()).then(list=>{ S.products=list; render(); }).catch(()=>{});
+}
+let live=null;
+async function enter(){
+  $('login').classList.remove('on');
+  const {data:member, error} = await sb.rpc('is_clinic_member');
+  if (error || !member){ S.loaded=true; render(); notice(error ? 'Ara mateix no es pot accedir a les dades. Revisa la connexió.' : 'Aquest usuari no té accés a les cartilles. Demana que el donin d\'alta.'); return; }
+  await loadAll();
+  if (!live) live = sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},reloadSoon).subscribe();
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && S.loaded && $('login').classList.contains('on')===false) reloadSoon(); });
+setInterval(()=>{ if(!document.hidden && S.loaded && !$('login').classList.contains('on')) reloadSoon(); }, 120000);
+$('login-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  $('login-msg').textContent=''; $('l-go').disabled=true;
+  const {error} = await sb.auth.signInWithPassword({email:$('l-email').value.trim(), password:$('l-pass').value});
+  $('l-go').disabled=false; $('l-pass').value='';
+  if (error){ $('login-msg').textContent='Correu o contrasenya incorrectes.'; return; }
+  enter().catch(()=>notice('Ara mateix no es pot accedir a les dades. Revisa la connexió.'));
+});
+$('logout').onclick = async ()=>{ await sb.auth.signOut(); if(live){ sb.removeChannel(live); live=null; } Object.assign(S,{pets:[],bags:[],pending:[],orders:[],sel:null,loaded:false}); render(); $('login').classList.add('on'); };
+start({});
+sb.auth.getSession().then(({data})=>{ if(data && data.session) enter().catch(()=>notice('Ara mateix no es pot accedir a les dades. Revisa la connexió.')); else $('login').classList.add('on'); });
+</script>
+</body>
+</html>
