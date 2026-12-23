@@ -246,7 +246,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:60
           <summary>Més opcions: una altra data, tipus de sac o producte fora de catàleg</summary>
           <div id="reg">
             <label class="w3">Data<input id="f-date" type="date"></label>
-            <label class="w3">Tipus<select id="f-type"><option value="auto">Automàtic</option><option value="paid">Comprat (segell)</option><option value="welcome">Gratuït de benvinguda</option><option value="free">Gratuït 6+1</option></select></label>
+            <label class="w3">Tipus<select id="f-type"><option value="auto">Automàtic</option><option value="paid">Comprat (segell)</option><option value="first">Primer pinso 1+1: comprat (sense segell)</option><option value="welcome">Primer pinso 1+1: regalat</option><option value="free">Gratuït 6+1</option></select></label>
             <label class="w3">Producte<input id="f-ref" list="refs" placeholder="Nom del producte" autocomplete="off"></label>
             <label class="w2">Gamma<select id="f-fam"><option value="otra">Una altra referència HPM</option><option value="weight">Weight</option><option value="urinary">Urinary</option><option value="neutered">Neutered</option></select></label>
             <label>Kg<input id="f-kg" type="number" min="0" step="0.1" inputmode="decimal"></label>
@@ -340,7 +340,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:60
 <script>
 const $ = id => document.getElementById(id);
 const WELCOME = ['weight','urinary','neutered'];
-const TYPE = {paid:'Segell', welcome:'Gratuït benvinguda', free:'Gratuït 6+1'};
+const TYPE = {paid:'Segell', first:'1+1 comprat (sense segell)', welcome:'1+1 regalat', free:'Gratuït 6+1'};
 const S = {pets:[], bags:[], pending:[], orders:[], products:[], fam:'all', line:null, sel:null, q:'', tab:'cards', loaded:false};
 let db = null;
 
@@ -389,7 +389,7 @@ function renderPicker(p){
   $('fams').replaceChildren(...FAMS.map(([k,t])=>el('button',{type:'button',class:'chip '+k,'aria-pressed':String(S.fam===k),onclick:()=>{S.fam=k;renderPicker(p);}}, k==='all'?null:el('i'), t)));
   const shown = lines.filter(l=>S.fam==='all'||l.fam===S.fam);
   $('tiles').replaceChildren(...shown.map(l=>el('button',{type:'button',class:'pt '+l.fam,'aria-pressed':String(S.line===l.line),onclick:()=>{S.line=l.line; setProduct(l.items.length===1?l.items[0]:null); renderPicker(p); preview(); $('f-go').scrollIntoView({behavior:'smooth',block:'end'});}},
-    bag(l.fam,l.img?'':short(l),l.img), el('span',null,l.line), (!st.any && WELCOME.includes(l.fam)) ? el('em',null,'1r sac gratuït') : null)));
+    bag(l.fam,l.img?'':short(l),l.img), el('span',null,l.line), (!st.any && WELCOME.includes(l.fam)) ? el('em',null,'1+1') : null)));
   if(!S.products.length) $('tiles').replaceChildren(el('p',{class:'empty',style:'padding:0'},'Carregant el catàleg…'));
   const cur = lines.find(l=>l.line===S.line), ref = $('f-ref').value;
   $('sizes').replaceChildren(...(cur?cur.items:[]).map(x=>el('button',{type:'button',class:'size','aria-pressed':String(ref===x.name),onclick:()=>{setProduct(x); renderPicker(p); preview();}}, fkg(x.kg))));
@@ -417,7 +417,11 @@ function fullCards(id){
 }
 function autoType(st, fam){
   if (st.nextFree) return 'free';
-  if (!st.any && WELCOME.includes(fam)) return 'welcome';
+  if (WELCOME.includes(fam)){
+    if (!st.any) return 'first';
+    const has = t => st.bags.some(b=>b.type===t);
+    if (has('first') && !has('welcome') && !st.bags.some(b=>b.type==='paid')) return 'welcome';
+  }
   return 'paid';
 }
 function average(cycle){
@@ -490,7 +494,7 @@ function renderBagEdit(p){
   const sel=el('select',{id:'be-ref'}, ...(prods.some(x=>x.name===b.ref)?[]:[el('option',{value:b.ref},b.ref)]), ...prods.map(x=>el('option',{value:x.name},x.name)));
   sel.value=b.ref;
   const date=el('input',{id:'be-date',type:'date'}); date.value=b.date||today();
-  const type=el('select',{id:'be-type'}, el('option',{value:'paid'},'Comprat (segell)'), el('option',{value:'welcome'},'Gratuït de benvinguda'), el('option',{value:'free'},'Gratuït 6+1'));
+  const type=el('select',{id:'be-type'}, el('option',{value:'paid'},'Comprat (segell)'), el('option',{value:'first'},'Primer pinso 1+1: comprat (sense segell)'), el('option',{value:'welcome'},'Primer pinso 1+1: regalat'), el('option',{value:'free'},'Gratuït 6+1'));
   type.value=b.type||'paid';
   const close=()=>{ S.editBag=null; renderDetail(); };
   const run=fn=>{ if(editBusy) return; editBusy=true; fn().catch(fail).finally(()=>{editBusy=false;}); };
@@ -531,7 +535,7 @@ function renderDetail(){
     b.append(bag('otra',fkg(a.kg)), el('span',null,'Cartilla completa: el proper sac és gratuït, de '+fkg(a.kg)+' de mitjana.',
       el('small',null,'Mitjana de kg dels 6 sacs comprats.'+(st.cycle.length>6 ? ' Ja hi ha '+(st.cycle.length-6)+(st.cycle.length-6===1?' compra apuntada':' compres apuntades')+' per a la cartilla següent: es veuran quan registris el sac gratuït.' : ''))));
   } else if (!st.any){
-    b.append(el('span',null,'Cartilla nova.', el('small',null,'Si el primer sac és Weight, Urinary o Neutered, és gratuït i no suma segell.')));
+    b.append(el('span',null,'Cartilla nova.', el('small',null,'Si el primer sac és Weight, Urinary o Neutered, és un 1+1: ni el comprat ni el regalat sumen segell.')));
   } else {
     const left = 6-st.stamps;
     b.append(el('span',null,left===1 ? 'Li falta 1 sac per al gratuït.' : 'Li falten '+left+' sacs per al gratuït.'));
@@ -556,7 +560,7 @@ function renderDetail(){
     rm.addEventListener('click',()=>{ if(rm.dataset.sure){ del('bags',s.id).catch(fail); } else { rm.dataset.sure='1'; rm.textContent='Segur? Esborra'; setTimeout(()=>{delete rm.dataset.sure; rm.textContent='Esborra';},3500); } });
     tb.append(el('tr',null, el('td',{class:'num'},fdate(s.date)), el('td',null,s.ref), el('td',{class:'num'},fkg(+s.kg||0)),
       el('td',{class:'num'}, s.price!=null&&s.price!==''?feur(s.price):'—'),
-      el('td',null, el('span',{class:'tag'+(s.type==='paid'?'':' g')},TYPE[s.type]||s.type)), el('td',{style:'text-align:right;white-space:nowrap'},ed,rm)));
+      el('td',null, el('span',{class:'tag'+(s.type==='paid'||s.type==='first'?'':' g')},TYPE[s.type]||s.type)), el('td',{style:'text-align:right;white-space:nowrap'},ed,rm)));
   }
   renderBagEdit(p);
   renderPicker(p);
@@ -569,7 +573,8 @@ function preview(){
   if (!ref){ $('preview').textContent='Tria el producte i la mida del sac.'; $('preview').style.color='var(--muted)'; $('f-go').textContent='Registra el sac'; return; }
   const what=(pr?pr.line+' · '+fkg(pr.kg):ref)+': ';
   if (t==='free') msg = 'Aquest sac surt GRATUÏT per la cartilla 6+1. La cartilla es desa com a completada i en comença una de nova.';
-  else if (t==='welcome') msg = 'Aquest sac surt GRATUÏT: sac de benvinguda. No suma segell.';
+  else if (t==='first') msg = 'Primer pinso 1+1: aquest és el sac COMPRAT. No suma segell al 6+1; el següent sac surt regalat.';
+  else if (t==='welcome') msg = 'Primer pinso 1+1: aquest sac surt REGALAT. No suma segell.';
   else msg = st.nextFree ? 'Es registrarà com a comprat, tot i que té un sac gratuït pendent.' : 'Aquest sac suma el segell '+(st.stamps+1)+' de 6.';
   $('preview').textContent = what+msg;
   $('preview').style.color = t==='paid' ? 'var(--accent-ink)' : 'var(--gift)';
@@ -578,7 +583,7 @@ function preview(){
 function renderSum(){
   const name = id => S.pets.find(p=>p.id===id);
   const sts = S.pets.map(p=>({p, st:status(p.id)}));
-  const free = S.bags.filter(b=>b.type!=='paid' && name(b.petId)).sort((a,b)=>a.date<b.date?1:-1);
+  const free = S.bags.filter(b=>(b.type==='welcome'||b.type==='free') && name(b.petId)).sort((a,b)=>a.date<b.date?1:-1);
   const m = today().slice(0,7);
   $('s-pets').textContent = S.pets.length;
   $('s-pend').textContent = sts.filter(x=>x.st.nextFree).length;
@@ -738,7 +743,7 @@ $('reg-form').addEventListener('submit',e=>{
   const data={petId:p.id, fam:$('f-fam').value, ref:$('f-ref').value.trim(), kg:parseFloat($('f-kg').value)||0, price:price===''?null:parseFloat(price), date:$('f-date').value||today(), type, createdAt:Date.now()};
   if(!data.ref || !data.kg){ toast('Tria el producte i la mida del sac'); return; }
   busy=true;
-  put('bags',uid(),data).then(()=>{ toast(type==='paid'?'Segell registrat':'Sac gratuït registrat'); $('f-type').value='auto'; S.line=null; setProduct(null); $('f-date').value=today(); render(); }).catch(fail).finally(()=>{busy=false;});
+  put('bags',uid(),data).then(()=>{ toast(type==='paid'?'Segell registrat':type==='first'?'Sac 1+1 comprat registrat (sense segell)':'Sac gratuït registrat'); $('f-type').value='auto'; S.line=null; setProduct(null); $('f-date').value=today(); render(); }).catch(fail).finally(()=>{busy=false;});
 });
 $('del-pet').addEventListener('click',function(){
   const p=S.pets.find(x=>x.id===S.sel); if(!p) return;
