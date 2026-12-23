@@ -400,20 +400,19 @@ function bagsOf(id){
   return S.bags.filter(b=>b.petId===id).sort((a,b)=> a.date<b.date?-1 : a.date>b.date?1 : (a.createdAt||0)-(b.createdAt||0));
 }
 function status(id){
-  const bags = bagsOf(id); let last=-1;
-  bags.forEach((b,i)=>{ if(b.type==='free') last=i; });
-  const cycle = bags.slice(last+1).filter(b=>b.type==='paid');
+  const bags = bagsOf(id), paid = bags.filter(b=>b.type==='paid'), frees = bags.filter(b=>b.type==='free').length;
+  const cycle = paid.slice(Math.min(6*frees, paid.length));
   return {bags, cycle, stamps:Math.min(cycle.length,6), nextFree:cycle.length>=6, any:bags.length>0};
 }
 function doneCards(id){
-  const out=[]; let cur=[];
-  for (const b of bagsOf(id)){ if(b.type==='paid') cur.push(b); else if(b.type==='free'){ out.push({stamps:cur, free:b}); cur=[]; } }
-  return out;
+  const bags = bagsOf(id), paid = bags.filter(b=>b.type==='paid'), frees = bags.filter(b=>b.type==='free');
+  return frees.map((f,k)=>({stamps:paid.slice(6*k,6*k+6), free:f}));
 }
 function fullCards(id){
-  const out=[]; let cur=[], n=1;
-  for (const b of bagsOf(id)){ if(b.type==='paid') cur.push(b); else if(b.type==='free'){ if(cur.length) out.push({n, stamps:cur.slice(0,6), free:b}); cur=[]; n++; } }
-  if (cur.length>=6) out.push({n, stamps:cur.slice(0,6), free:null});
+  const bags = bagsOf(id), paid = bags.filter(b=>b.type==='paid'), frees = bags.filter(b=>b.type==='free');
+  const out = frees.map((f,k)=>({n:k+1, stamps:paid.slice(6*k,6*k+6), free:f})).filter(c=>c.stamps.length);
+  const rest = paid.slice(6*frees.length);
+  if (rest.length>=6) out.push({n:frees.length+1, stamps:rest.slice(0,6), free:null});
   return out;
 }
 function autoType(st, fam){
@@ -530,7 +529,7 @@ function renderDetail(){
   if (st.nextFree){
     const a = average(st.cycle); b.className='gift';
     b.append(bag('otra',fkg(a.kg)), el('span',null,'Cartilla completa: el proper sac és gratuït, de '+fkg(a.kg)+' de mitjana.',
-      el('small',null,'Mitjana de kg dels 6 sacs comprats.')));
+      el('small',null,'Mitjana de kg dels 6 sacs comprats.'+(st.cycle.length>6 ? ' Ja hi ha '+(st.cycle.length-6)+(st.cycle.length-6===1?' compra apuntada':' compres apuntades')+' per a la cartilla següent: es veuran quan registris el sac gratuït.' : ''))));
   } else if (!st.any){
     b.append(el('span',null,'Cartilla nova.', el('small',null,'Si el primer sac és Weight, Urinary o Neutered, és gratuït i no suma segell.')));
   } else {
