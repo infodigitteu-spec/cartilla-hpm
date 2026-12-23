@@ -160,6 +160,8 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:60
 .st.f{border-style:solid;border-color:var(--c);background:var(--surface)}
 .st.g{border-color:var(--gift);color:var(--gift);font-weight:700}
 .st.g.ready{border-style:solid;background:var(--gift-soft)}
+.st.add{cursor:pointer;transition:background .15s,border-color .15s}.st.add:hover,.st.add:focus-visible{background:var(--accent-soft,#eef2e6);border-color:var(--accent,#92a76e);outline:none}
+.st .plusadd{font-size:.72rem;font-weight:600;color:var(--muted);margin-top:4px}
 .oneplus{display:none;grid-template-columns:minmax(90px,.7fr) 1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:14px;padding-bottom:14px;border-bottom:1.5px dashed var(--line)}
 .oneplus.on{display:grid}
 .oneplus .lbl{display:flex;flex-direction:column;justify-content:center;font-weight:700;font-size:1.3rem;color:var(--gift);line-height:1.1}
@@ -241,7 +243,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:60
         <h3>Cartilla <span class="num" id="d-count" style="color:var(--muted);font-weight:500"></span></h3>
         <div id="oneplus" class="oneplus"></div>
         <div id="stamps" class="stamps"></div>
-        <p id="st-hint" style="margin:12px 0 0;color:var(--muted);font-size:.85rem">Clica un sac per modificar-lo o eliminar-lo, per exemple si te'l retornen.</p>
+        <p id="st-hint" style="margin:12px 0 0;color:var(--muted);font-size:.85rem">Clica un sac per modificar-lo o eliminar-lo, o un forat buit per omplir-lo.</p>
         <div id="bag-edit"></div>
       </div>
       <form class="card" id="reg-form">
@@ -487,6 +489,16 @@ function renderList(){
       el('span',{class:'pn'},p.pet), mark, el('span',{class:'on'+(p.nhc?'':' nonhc')}, (p.nhc?'NHC '+p.nhc:'NHC pendent de validar')))));
   }
 }
+function fillSlot(type){
+  $('f-type').value = type; preview();
+  $('reg-form').scrollIntoView({behavior:'smooth',block:'start'});
+  toast(type==='first'?'Tria el pinso comprat de l\'1+1':type==='welcome'?'Tria el pinso regalat de l\'1+1':type==='free'?'Tria el pinso gratuït del 6+1':'Tria el pinso per omplir el segell');
+}
+function addable(c,type,label){
+  c.classList.add('add'); c.setAttribute('role','button'); c.tabIndex=0; c.setAttribute('aria-label',label); c.title=label;
+  c.addEventListener('click',()=>fillSlot(type)); c.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fillSlot(type); } });
+  return c;
+}
 function stampCell(s,i){
   const pr = s && prodOf(s.ref);
   return s ? el('div',{class:'st f '+(s.fam||'otra'),title:s.ref}, bag(s.fam,fkg(+s.kg||0),pr&&pr.img), el('span',null,pr?pr.line:s.ref), el('span',{class:'num',style:'color:var(--muted)'},fdate(s.date)))
@@ -495,7 +507,7 @@ function stampCell(s,i){
 let shownEdit=null, editBusy=false;
 function renderBagEdit(p){
   const box=$('bag-edit'), b=S.bags.find(x=>x.id===S.editBag && x.petId===p.id);
-  $('st-hint').style.display = status(p.id).bags.length ? '' : 'none';
+  $('st-hint').style.display = '';
   if(!b){ S.editBag=null; shownEdit=null; box.classList.remove('on'); box.replaceChildren(); return; }
   if(shownEdit===b.id) return;
   shownEdit=b.id;
@@ -552,19 +564,19 @@ function renderDetail(){
   const op = $('oneplus'), b1 = st.bags.find(x=>x.type==='first'), b2 = st.bags.find(x=>x.type==='welcome');
   op.classList.toggle('on', !!(b1||b2||!st.any)); op.replaceChildren();
   if (b1||b2||!st.any){
-    const mk = (s,cap,empty,ready) => {
+    const mk = (s,cap,empty,ready,type) => {
       let c;
       if (s){
         c = stampCell(s,0); c.prepend(el('span',{class:'cap'},cap));
         c.setAttribute('role','button'); c.tabIndex=0; c.classList.toggle('sel',S.editBag===s.id);
         const open=()=>{ S.editBag = S.editBag===s.id ? null : s.id; renderDetail(); };
         c.addEventListener('click',open); c.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
-      } else c = el('div',{class:'st'+(ready?' g ready':'')}, el('span',{class:'cap'},cap), el('span',null,empty));
+      } else c = addable(el('div',{class:'st'+(ready?' g ready':'')}, el('span',{class:'cap'},cap), el('span',null,empty), el('span',{class:'plusadd'},'+ Afegeix')), type, 'Afegeix el sac '+cap.toLowerCase()+' de l\'1+1');
       return c;
     };
     op.append(el('div',{class:'lbl'}, '1+1', el('small',null,'Primer pinso. No suma al 6+1.')),
-      mk(b1,'Comprat', b2?'Sense registrar':'Pendent', false), el('span',{class:'plus'},'+'),
-      mk(b2,'Regalat', b1?'Pendent de recollir':'Pendent', !!b1));
+      mk(b1,'Comprat', b2?'Sense registrar':'Pendent', false, 'first'), el('span',{class:'plus'},'+'),
+      mk(b2,'Regalat', b1?'Pendent de recollir':'Pendent', !!b1, 'welcome'));
   }
   const box = $('stamps'); box.replaceChildren();
   for (let i=0;i<6;i++){
@@ -574,10 +586,12 @@ function renderDetail(){
       cell.setAttribute('role','button'); cell.tabIndex=0; cell.classList.toggle('sel',S.editBag===s.id);
       const open=()=>{ S.editBag = S.editBag===s.id ? null : s.id; renderDetail(); };
       cell.addEventListener('click',open); cell.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
-    }
+    } else { cell.append(el('span',{class:'plusadd'},'+ Afegeix')); addable(cell,'paid','Omple el segell '+(i+1)); }
     box.append(cell);
   }
-  box.append(el('div',{class:'st g'+(st.nextFree?' ready':'')}, st.nextFree?'GRATUÏT ara':'Gratuït'));
+  const fc = el('div',{class:'st g'+(st.nextFree?' ready':'')}, el('span',null,st.nextFree?'GRATUÏT ara':'Gratuït'));
+  if (st.nextFree){ fc.append(el('span',{class:'plusadd'},'+ Afegeix')); addable(fc,'free','Registra el sac gratuït del 6+1'); }
+  box.append(fc);
   const tb = $('hist').tBodies[0]; tb.replaceChildren();
   if (!st.bags.length) tb.append(el('tr',null, el('td',{colspan:'6',style:'color:var(--muted)'},'Sense sacs registrats.')));
   for (const s of st.bags.slice().reverse()){
