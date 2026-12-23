@@ -669,9 +669,14 @@ function virbacRows(){
     const id=p.id+'-c'+c.n, o=S.orders.find(x=>x.id===id), a=average(c.stamps);
     rows.push({id, p, c, o, kg:a?a.kg:0, last:c.stamps.length?c.stamps[c.stamps.length-1].date:''});
   }
+  for (const p of S.pets) for (const b of bagsOf(p.id)) if (b.type==='welcome'){
+    const id=p.id+'-w-'+b.id, o=S.orders.find(x=>x.id===id);
+    rows.push({id, p, w:b, first:bagsOf(p.id).find(x=>x.type==='first')||null, o, kg:+b.kg||0, last:b.date});
+  }
   return rows.sort((x,y)=>String(x.last)<String(y.last)?-1:1);
 }
 function virbacText(r){
+  if (r.w) return (r.p.nhc?'NHC '+r.p.nhc:'NHC pendent de validar')+' · '+r.p.pet+' · primer pinso 1+1 · sac regalat: '+r.w.ref+' · lliurat el '+fdate(r.w.date)+(r.first?' · sac comprat: '+r.first.ref+' ('+fdate(r.first.date)+')':'');
   const mix={}; r.c.stamps.forEach(b=>{ mix[b.ref]=(mix[b.ref]||0)+1; });
   return (r.p.nhc?'NHC '+r.p.nhc:'NHC pendent de validar')+' · '+r.p.pet+' · cartilla núm. '+r.c.n+' · 6 sacs comprats: '+Object.entries(mix).map(([k,n])=>n+'× '+k).join(', ')+' · sac gratuït: mitjana de '+fkg(r.kg);
 }
@@ -687,7 +692,22 @@ function renderVirbac(){
   const row = r => {
     const cb = el('input',{type:'checkbox',class:'vb-cb','aria-label':(r.o?'Desmarca com a demanat: ':'Marca com a demanat: ')+r.p.pet});
     cb.checked = !!r.o;
-    cb.addEventListener('change',()=>{ if(vbBusy){ cb.checked=!!r.o; return; } run(()=> r.o ? del('orders',r.id) : put('orders',r.id,{petId:r.p.id,card:r.c.n,status:'ordered',orderedAt:Date.now()}).then(()=>toast('Demanat: passa a l\'històric'))); });
+    cb.addEventListener('change',()=>{ if(vbBusy){ cb.checked=!!r.o; return; } run(()=> r.o ? del('orders',r.id) : put('orders',r.id, r.w ? {petId:r.p.id,bag:r.w.id,kind:'1+1',status:'ordered',orderedAt:Date.now()} : {petId:r.p.id,card:r.c.n,status:'ordered',orderedAt:Date.now()}).then(()=>toast('Demanat: passa a l\'històric'))); });
+    const who = r.p.pet+' · '+(r.p.nhc?'NHC '+r.p.nhc:'NHC pendent de validar');
+    if (r.w){
+      const pr=prodOf(r.w.ref), what=(pr?pr.line:r.w.ref)+' · '+fkg(+r.w.kg||0);
+      if (r.o) return el('label',{class:'pd vb done'}, cb,
+        el('div',null, el('h4',null, who+' · primer pinso 1+1'),
+          el('p',null,'Sac regalat: '+what+' · lliurat el '+fdate(r.w.date)),
+          el('p',{class:'mut'},'Demanat a Virbac el '+fdate(new Date(r.o.orderedAt).toISOString().slice(0,10))+'.')));
+      const cap=(c,t)=>{ c.prepend(el('span',{class:'cap'},t)); return c; };
+      return el('div',{class:'vb-card'},
+        el('label',{class:'vb-top'}, cb, el('span',null, el('b',null,r.p.pet), ' · '+(r.p.nhc?'NHC '+r.p.nhc:'NHC pendent de validar')+' · '+(r.p.species==='gato'?'Gat':'Gos')+' · primer pinso 1+1')),
+        el('div',{class:'oneplus on',style:'border-bottom:0;margin:0;padding:0'},
+          el('div',{class:'lbl'},'1+1', el('small',null,'Sac regalat per demanar.')),
+          r.first ? cap(stampCell(r.first,0),'Comprat') : el('div',{class:'st'}, el('span',{class:'cap'},'Comprat'), el('span',null,'Sense registrar')),
+          el('span',{class:'plus'},'+'), cap(stampCell(r.w,0),'Regalat')));
+    }
     if (r.o) return el('label',{class:'pd vb done'}, cb,
       el('div',null,
         el('h4',null, r.p.pet+' · '+(r.p.nhc?'NHC '+r.p.nhc:'NHC pendent de validar')+' · cartilla núm. '+r.c.n),
